@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Winter Wonderland: A Christmas in London Adventure</title>
+  </head>
+  <body>
+    <canvas id="game-canvas" aria-label="Winter Wonderland 3D London Christmas city"></canvas>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="loading-card">
+        <span class="stall-category">London &bull; Christmas Eve</span>
+        <h1 class="menu-title">Winter Wonderland</h1>
+        <div class="loading-bar"><div id="loading-fill" class="loading-fill"></div></div>
+        <p class="loading-sub">Preparing Regent Street, Covent Garden &amp; River Thames...</p>
+      </div>
+    </div>
+
+    <!-- Main Menu -->
+    <div id="main-menu" class="menu-backdrop" role="dialog" aria-modal="true" hidden>
+      <div class="menu-card">
+        <span class="stall-category">A Christmas in London Adventure</span>
+        <h1 class="menu-title">Winter Wonderland</h1>
+        <p class="menu-sub">Explore Regent Street, Covent Garden Market, Ice Rink &amp; New Year Thames.</p>
+        <div class="menu-actions">
+          <button id="menu-play-btn" class="shop-btn menu-primary" type="button">Play New Game</button>
+          <button id="menu-continue-btn" class="shop-btn menu-secondary" type="button" disabled>Continue</button>
+          <div class="menu-row">
+            <button id="menu-settings-btn" class="audio-btn" type="button">Settings</button>
+            <button id="menu-howto-btn" class="audio-btn" type="button">How to Play</button>
+            <button id="menu-credits-btn" class="audio-btn" type="button">Credits</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Modal (How to Play / Credits / Settings) -->
+    <div id="info-modal" class="pause-backdrop" role="dialog" aria-modal="true" hidden>
+      <div class="pause-card">
+        <div class="stall-card-header">
+          <h2 id="info-modal-title" class="pause-title">Settings</h2>
+          <button id="info-modal-close" class="stall-close" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div id="info-modal-body" class="info-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud-overlay">
+      <div class="hud-top">
+        <header class="title-badge">
+          <span class="title-eyebrow" id="district-label">Regent Street, W1</span>
+          <h1 class="title-main">Winter Wonderland</h1>
+        </header>
+
+        <div class="hud-stats" aria-label="Player progress">
+          <div class="stat-pill" title="Date &amp; Weather"><span>❄</span><span>Dec 31</span></div>
+          <div class="stat-pill" title="Presents found"><span>🎁</span><span id="stat-presents">0/20</span></div>
+          <div class="stat-pill" title="Coins"><span>🪙</span><span id="stat-coins">25</span></div>
+          <div class="stat-pill" title="Snowballs held"><span>❄</span><span id="stat-snowballs">5</span></div>
+          <div class="stat-pill" title="Friendly snowball hits"><span>⭐</span><span id="stat-hits">0</span></div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="bag-toggle" class="audio-btn" type="button" title="Shopping Bag &amp; Inventory">
+            🛍 <span id="bag-count">0</span>
+          </button>
+          <button id="audio-toggle" class="audio-btn" type="button" aria-pressed="false">
+            <span class="audio-dot" aria-hidden="true"></span>
+            <span class="audio-text">Music Off</span>
+          </button>
+          <button id="pause-toggle" class="audio-btn" type="button">Pause</button>
+        </div>
+      </div>
+
+      <div id="ny-countdown" class="ny-countdown" hidden>
+        <span class="ny-label">New Year Celebration</span>
+        <strong id="ny-timer">10</strong>
+      </div>
+
+      <div id="game-toast" class="game-toast" hidden></div>
+
+      <canvas id="minimap" class="minimap" width="128" height="128" aria-label="London Mini-Map"></canvas>
+
+      <div class="creator-signature" aria-label="Creator signature">Created with ❤️ by Anvesha</div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="mobile-controls" class="mobile-controls" hidden>
+        <div id="joystick-zone" class="joystick-zone" aria-label="Movement joystick">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+        <div class="mobile-buttons">
+          <button id="mob-interact" class="mob-btn" type="button">E</button>
+          <button id="mob-throw" class="mob-btn" type="button">❄</button>
+          <button id="mob-scoop" class="mob-btn" type="button">F</button>
+          <button id="mob-jump" class="mob-btn" type="button">⬆</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div id="interact-prompt" class="interact-prompt" hidden>
+          <span class="interact-label">Press</span>
+          <kbd class="interact-key">E</kbd>
+          <span id="interact-prompt-text" class="interact-label">to explore</span>
+        </div>
+
+        <div id="stall-card" class="stall-card" role="dialog" aria-labelledby="stall-card-title" hidden>
+          <div class="stall-card-header">
+            <div>
+              <span id="stall-card-category" class="stall-category">Market Stall</span>
+              <h2 id="stall-card-title">Hot Chocolate</h2>
+            </div>
+            <button id="stall-card-close" class="stall-close" type="button" aria-label="Close stall shop">&times;</button>
+          </div>
+          <p id="stall-card-tagline" class="stall-card-tagline"></p>
+          <div id="stall-shop-list" class="stall-shop-list"></div>
+        </div>
+
+        <div class="controls-hint" aria-label="Game controls">
+          <span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
+          <span class="controls-label">Move</span>
+          <span class="sep">&bull;</span>
+          <kbd>Drag</kbd><span class="controls-label">Camera</span>
+          <span class="sep">&bull;</span>
+          <kbd>E</kbd><span class="controls-label">Interact</span>
+          <span class="sep">&bull;</span>
+          <kbd>Space</kbd><span class="controls-label">Snowball</span>
+          <span class="sep">&bull;</span>
+          <kbd>F</kbd><span class="controls-label">Scoop</span>
+          <span class="sep">&bull;</span>
+          <kbd>P</kbd><span class="controls-label">Pause</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pause-menu" class="pause-backdrop" role="dialog" aria-modal="true" hidden>
+      <div class="pause-card">
+        <span class="stall-category">London Christmas Adventure</span>
+        <h2 class="pause-title">Paused</h2>
+        <div id="pause-progress" class="pause-progress"></div>
+
+        <div class="pause-section">
+          <h3>Wardrobe &amp; Inventory</h3>
+          <div id="inventory-list" class="inventory-list"></div>
+        </div>
+
+        <div class="pause-section">
+          <h3>Explorer Map Hints</h3>
+          <ul class="map-hints">
+            <li><strong>East (Archway):</strong> Covent Garden Market &amp; 10 Shops</li>
+            <li><strong>South:</strong> Festive Sleigh &amp; Outdoor Ice Rink</li>
+            <li><strong>Far South (20 Presents):</strong> New Year Thames Celebration</li>
+          </ul>
+        </div>
+
+        <div class="pause-buttons">
+          <button id="resume-btn" class="shop-btn pause-primary" type="button">Resume</button>
+          <button id="pause-settings-btn" class="audio-btn" type="button">Settings</button>
+          <button id="restart-btn" class="audio-btn" type="button">Restart</button>
+          <button id="pause-audio-btn" class="audio-btn" type="button" aria-pressed="false">
+            <span class="audio-dot" aria-hidden="true"></span>
+            <span class="audio-text">Music Off</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pub Television YouTube Modal -->
+    <div id="tv-modal" class="pause-backdrop" role="dialog" aria-modal="true" hidden>
+      <div class="pause-card tv-card">
+        <div class="stall-card-header">
+          <h2 class="pause-title">Pub Television</h2>
+          <button id="tv-close-btn" class="stall-close" type="button" aria-label="Close TV">&times;</button>
+        </div>
+        <div class="tv-input-row">
+          <input id="tv-url-input" class="tv-input" type="url" placeholder="Paste YouTube URL (e.g. https://youtu.be/...)" />
+          <button id="tv-load-btn" class="shop-btn" type="button">Play</button>
+        </div>
+        <div class="tv-frame-wrap">
+          <iframe
+            id="tv-iframe"
+            title="Pub Television"
+            allow="autoplay; encrypted-media"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="tv-controls">
+          <a id="tv-fallback-link" class="audio-btn" href="https://www.youtube.com/results?search_query=London+New+Year+Fireworks" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="webgl-fallback" class="webgl-fallback" hidden>
+      <div class="fallback-card">
+        <h2>WebGL Unavailable</h2>
+        <p>Please enable hardware acceleration or use a modern browser to explore Winter Wonderland.</p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
